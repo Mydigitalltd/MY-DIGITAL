@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services — My Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f2;
+    --dark: #1f1f1f;
+    --text: #2b2b2b;
+    --muted: #7b7b7b;
+    --light-btn: #ececec;
+    --white: #ffffff;
+    --navy: #1d3461;
+    --navy-hover: #24407a;
+    --navy-soft: #9db4e0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    font-family: 'Figtree', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .panel { position: relative; overflow: visible; }
+
+  .panel-hero    { background: var(--bg); }
+  .panel-detail  { background: var(--navy); border-radius: 24px 24px 0 0; }
+  .panel-included{ background: var(--bg);  border-radius: 24px 24px 0 0; }
+  .panel-process { background: var(--navy); border-radius: 24px 24px 0 0; }
+  .panel-cta     { background: var(--bg);  border-radius: 24px 24px 0 0; }
+  .panel-footer  { background: var(--navy); border-radius: 24px 24px 0 0; }
+
+  /* dot grid behind hero */
+  .panel-hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(31,31,31,0.13) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    pointer-events: none; z-index: 0;
+  }
+  .panel-hero .hero-inner { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  .nav-float { position: fixed; top: 18px; left: 18px; right: 18px; z-index: 100; }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; width: 100%; height: 60px;
+    padding: 0 12px 0 24px; border-radius: 18px;
+    background: rgba(245, 244, 242, 0.6);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 0.5px solid rgba(31, 31, 31, 0.08);
+    box-shadow: 0 8px 30px rgba(31, 31, 31, 0.06);
+  }
+
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; flex-shrink: 0; }
+  .logo-text {
+    border-radius: 6px; padding: 4px 8px;
+    border: 1px solid var(--navy); background: rgba(29, 52, 97, 0.1);
+    font-size: 16px; font-weight: 600; color: var(--navy); letter-spacing: -0.3px;
+  }
+  .logo-icon img { width: 70px; }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 2px; list-style: none;
+    position: absolute; left: 50%; transform: translateX(-50%);
+  }
+  .nav-links a {
+    font-size: 13.5px; font-weight: 500; color: var(--text);
+    text-decoration: none; padding: 8px 15px; border-radius: 10px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: rgba(31, 31, 31, 0.05); }
+  .nav-links a.active { color: var(--navy); background: rgba(29, 52, 97, 0.1); }
+
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+    background: var(--navy); color: var(--white);
+    font-size: 13px; font-weight: 500; font-family: 'Figtree', sans-serif;
+    border: none; border-radius: 11px; padding: 11px 18px; cursor: pointer;
+    text-decoration: none; transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--navy-hover); transform: translateY(-1px); }
+  .nav-cta svg { width: 13px; height: 13px; }
+
+    /* ── HAMBURGER BUTTON (hidden on desktop) ── */
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px; height: 44px;
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 11px;
+    padding: 0;
+  }
+  .nav-toggle span {
+    display: block;
+    width: 20px; height: 2px;
+    margin: 0 auto;
+    background: var(--navy);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.25s ease;
+  }
+  /* X animation when open */
+  .nav-float.open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-float.open .nav-toggle span:nth-child(2) { opacity: 0; }
+  .nav-float.open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── MOBILE MENU PANEL ── */
+  .mobile-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0; right: 0;
+    background: rgba(245, 244, 242, 0.92);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 0.5px solid rgba(31, 31, 31, 0.08);
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(31, 31, 31, 0.12);
+    padding: 12px;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .nav-float.open .mobile-menu {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .mobile-menu a {
+    font-size: 15px; font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    padding: 13px 16px;
+    border-radius: 12px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .mobile-menu a:hover { background: rgba(29, 52, 97, 0.08); color: var(--navy); }
+  .mobile-menu .mm-cta {
+    margin-top: 6px;
+    background: var(--navy);
+    color: var(--white);
+    text-align: center;
+  }
+  .mobile-menu .mm-cta:hover { background: var(--navy-hover); color: var(--white); }
+
+  /* ── HERO ── */
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; padding: 160px 24px 90px;
+    min-height: 78vh; display: flex; flex-direction: column; justify-content: center;
+  }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(29, 52, 97, 0.07); border: 0.5px solid rgba(29, 52, 97, 0.15);
+    color: var(--navy); font-size: 12px; font-weight: 500; letter-spacing: 0.2px;
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 28px; width: fit-content;
+  }
+  .hero-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--navy); flex-shrink: 0;
+  }
+
+
+  .hero-headline {
+    font-size: clamp(48px, 6.2vw, 84px); font-weight: 380;
+    line-height: 0.96; letter-spacing: -2px; color: var(--navy); max-width: 900px;
+  }
+  .hero-headline em { font-style: italic; font-weight: 300; color: var(--navy-hover); }
+  .hero-sub {
+    font-size: 16px; line-height: 1.6; color: #555; font-weight: 400;
+    max-width: 520px; margin-top: 28px;
+  }
+  .hero-btns { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--navy); color: var(--white); font-family: 'Figtree', sans-serif;
+    font-size: 13px; font-weight: 500; border: none; border-radius: 12px;
+    padding: 13px 22px; cursor: pointer; text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--navy-hover); transform: translateY(-1px); }
+  .btn-primary svg { width: 14px; height: 14px; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; background: transparent; color: var(--text);
+    font-family: 'Figtree', sans-serif; font-size: 13px; font-weight: 500;
+    border: 0.5px solid rgba(31,31,31,0.2); border-radius: 12px; padding: 13px 22px;
+    cursor: pointer; text-decoration: none; transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(31,31,31,0.4); background: rgba(31,31,31,0.03); }
+
+  /* ── SHARED SECTION INNERS ── */
+  .detail-inner, .included-inner, .process-inner, .cta-inner {
+    max-width: 1200px; margin: 0 auto; padding: 110px 24px;
+    display: flex; flex-direction: column; gap: 56px;
+  }
+
+  .section-head { max-width: 620px; }
+  .section-head .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 16px; display: block;
+  }
+  .section-head h2 {
+    font-size: clamp(36px, 4.4vw, 56px); font-weight: 300;
+    line-height: 0.98; letter-spacing: -2px;
+  }
+  .section-head h2 em { font-style: italic; font-weight: 300; }
+  .section-head p { font-size: 14px; line-height: 1.65; margin-top: 16px; }
+
+  /* dark section text colours */
+  .panel-detail .eyebrow, .panel-process .eyebrow { color: var(--navy-soft); }
+  .panel-detail h2, .panel-process h2 { color: var(--white); }
+  .panel-detail h2 em, .panel-process h2 em { color: rgba(255,255,255,0.45); }
+  .panel-detail .section-head p, .panel-process .section-head p { color: rgba(255,255,255,0.5); }
+
+  /* light section text colours */
+  .panel-included .eyebrow, .panel-cta .eyebrow { color: var(--navy); }
+  .panel-included h2, .panel-cta h2 { color: var(--text); }
+  .panel-included h2 em, .panel-cta h2 em { color: var(--muted); }
+  .panel-included .section-head p, .panel-cta .section-head p { color: var(--muted); }
+
+  /* ── DETAIL: the three service blocks (dark) ── */
+  .detail-list { display: flex; flex-direction: column; gap: 1px; background: rgba(255,255,255,0.1);
+    border: 0.5px solid rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; }
+
+  .detail-row {
+    background: var(--navy); padding: 40px 36px;
+    display: grid; grid-template-columns: 64px 1.1fr 1.4fr; gap: 32px; align-items: start;
+    transition: background 0.5s;
+  }
+  .detail-row:hover { background: var(--navy-hover); }
+
+  .detail-num {
+    font-family: 'Fraunces', serif; font-size: 30px; font-weight: 300;
+    color: var(--navy-soft); letter-spacing: -1px; line-height: 1;
+  }
+  .detail-left .icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(29, 52, 97, 0.55); border: 0.5px solid rgba(120, 150, 210, 0.22);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
+  }
+  .detail-left .icon svg {
+    width: 19px; height: 19px; stroke: var(--navy-soft); fill: none;
+    stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .detail-left h3 { font-size: 21px; font-weight: 500; color: var(--white); letter-spacing: -0.4px; }
+  .detail-left .tagline { font-size: 12.5px; color: rgba(255,255,255,0.45); margin-top: 8px; line-height: 1.5; }
+
+  .detail-right .desc { font-size: 13.5px; line-height: 1.7; color: rgba(255,255,255,0.6); }
+  .detail-right ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+  .detail-right li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,0.7);
+  }
+  .detail-right li::before { content: "→"; color: var(--navy-soft); flex-shrink: 0; }
+
+  /* ── INCLUDED: small grid (light) ── */
+  .included-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .included-card {
+    background: var(--white); border: 0.5px solid rgba(31,31,31,0.12);
+    border-radius: 18px; padding: 26px 24px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .included-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(31,31,31,0.07); }
+  .included-card .ic {
+    width: 34px; height: 34px; border-radius: 9px; background: rgba(29, 52, 97, 0.1);
+    border: 0.5px solid rgba(29, 52, 97, 0.18); display: flex; align-items: center; justify-content: center;
+  }
+  .included-card .ic svg {
+    width: 17px; height: 17px; stroke: var(--navy); fill: none;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .included-card h4 { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .included-card p { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+
+  /* ── PROCESS (dark) ── */
+  .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .process-step {
+    border-top: 1px solid rgba(255,255,255,0.14); padding-top: 22px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .process-step .num { font-size: 13px; font-weight: 600; color: var(--navy-soft); letter-spacing: 1px; }
+  .process-step h4 { font-size: 18px; font-weight: 500; color: var(--white); letter-spacing: -0.4px; }
+  .process-step p { font-size: 12.5px; line-height: 1.6; color: rgba(255,255,255,0.45); }
+
+  /* ── CTA band (light) ── */
+  .cta-inner { align-items: center; text-align: center; gap: 28px; padding: 130px 24px; }
+  .cta-inner .section-head { max-width: 640px; }
+  .cta-inner .section-head h2 { font-size: clamp(40px, 5vw, 62px); }
+  .cta-inner .btn-primary { font-size: 14px; padding: 15px 28px; }
+
+  /* ── FOOTER ── */
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto; padding: 90px 24px 32px;
+    display: flex; flex-direction: column; gap: 48px;
+  }
+  .footer-main { display: flex; justify-content: space-between; gap: 60px; padding: 0 0 40px; flex-wrap: wrap; }
+  .footer-brand { max-width: 260px; }
+  .footer-brand .logo { margin-bottom: 14px; }
+  .footer-brand .logo .logo-text { color: var(--white); border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.06); }
+  .footer-brand p { font-size: 12.5px; line-height: 1.6; color: rgba(255,255,255,0.45); }
+  .footer-col h4 {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); margin-bottom: 16px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+  .footer-col a { font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 0.5px solid rgba(255,255,255,0.1); flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom p { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  /* ── ANIMATIONS ── */
+  .fade-up { opacity: 0; transform: translateY(18px); animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .nav-float { animation-delay: 0.05s; }
+  .hero-pill { animation-delay: 0.15s; }
+  .hero-headline { animation-delay: 0.28s; }
+  .hero-sub { animation-delay: 0.4s; }
+  .hero-btns { animation-delay: 0.5s; }
+
+  .svc-fade {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1);
+  }
+  .svc-fade.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-cta { display: none; }
+    .nav-toggle { display: flex; }
+    .mobile-menu { display: flex; }
+    .nav-float { top: 12px; width: calc(100% - 24px); }
+    nav { height: 56px; padding: 0 10px 0 18px; }
+
+    .hero-inner { padding: 130px 24px 70px; min-height: auto; }
+    .detail-inner, .included-inner, .process-inner, .cta-inner { padding: 80px 24px; gap: 40px; }
+    .footer-inner { padding: 70px 24px 28px; }
+
+    .detail-row { grid-template-columns: 1fr; gap: 18px; padding: 32px 26px; }
+    .detail-num { font-size: 24px; }
+
+    .included-grid { grid-template-columns: 1fr; }
+    .process-grid { grid-template-columns: 1fr; gap: 0; }
+    .process-step { border-top: none; border-bottom: 1px solid rgba(255,255,255,0.12); padding: 20px 0; }
+
+    .footer-main { gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ NAV ════════ -->
+<div class="nav-float fade-up" id="navFloat">
+  <nav>
+    <a class="logo" href="index.html">
+      <span class="logo-icon">
+        <img src="images/mydigital.png" alt="MyDigital">
+      </span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="services.html" class="active">Services</a></li>
+      <li><a href="process.html">Process</a></li>
+      <li><a href="index.html#pricing-panel">Pricing</a></li>
+    </ul>
+    <a class="nav-cta" href="contact.html">
+      Get started
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- Mobile dropdown menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="/">Home</a>
+      <a href="services.html">Services</a>
+      <a href="process.html">Process</a>
+      <a href="#pricing-panel">Pricing</a>
+      <a href="contact.html" class="mm-cta">Get started</a>
+    </div>
+  </nav>
+</div>
+
+
+<!-- ════════ HERO ════════ -->
+<div class="panel panel-hero">
+  <div class="hero-inner">
+    <span class="hero-pill fade-up"><span class="dot"></span>Full-service digital growth</span>
+    <h1 class="hero-headline fade-up">Everything you need to<br><em>market, grow,</em> and scale</h1>
+    <p class="hero-sub fade-up">We handle the channels that move the needle, from search and social to paid media and the systems behind them, so your marketing works as one engine rather than scattered tactics.</p>
+    <div class="hero-btns fade-up">
+      <a class="btn-primary" href="contact.html">
+        Book a discovery call
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a class="btn-secondary" href="index.html#pricing-panel">View pricing</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ DETAIL — THREE CORE SERVICES ════════ -->
+<div class="panel panel-detail">
+  <div class="detail-inner">
+
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">What we do</span>
+      <h2>Three core services,<br>one <em>growth engine</em></h2>
+      <p>Each service stands on its own, but they work hardest together. Most clients start with one and expand as the results compound.</p>
+    </div>
+
+    <div class="detail-list">
+
+      <div class="detail-row svc-fade" data-delay="80">
+        <span class="detail-num">01</span>
+        <div class="detail-left">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h3>SEO &amp; Content</h3>
+          <p class="tagline">Be found by the people already looking for you.</p>
+        </div>
+        <div class="detail-right">
+          <p class="desc">We build organic visibility that lasts, ranking you for the searches that actually bring in customers, and creating content that earns trust before the first conversation.</p>
+          <ul>
+            <li>Keyword and competitor research mapped to buying intent</li>
+            <li>On-page and technical SEO fixes</li>
+            <li>Blog and landing page content that converts</li>
+            <li>Ongoing reporting on rankings and organic traffic</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail-row svc-fade" data-delay="160">
+        <span class="detail-num">02</span>
+        <div class="detail-left">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>Paid Advertising</h3>
+          <p class="tagline">Predictable leads, measured to the pound.</p>
+        </div>
+        <div class="detail-right">
+          <p class="desc">Data-driven campaigns across Google and Meta that put your offer in front of the right audience and track every pound back to a result, so you always know what your spend is buying.</p>
+          <ul>
+            <li>Campaign strategy, build, and management</li>
+            <li>Audience targeting and creative testing</li>
+            <li>Conversion tracking and landing page alignment</li>
+            <li>Transparent monthly performance reporting</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail-row svc-fade" data-delay="240">
+        <span class="detail-num">03</span>
+        <div class="detail-left">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Social Media</h3>
+          <p class="tagline">Show up consistently, build a community that buys.</p>
+        </div>
+        <div class="detail-right">
+          <p class="desc">Scroll-stopping content and a consistent presence across the platforms that matter to your audience, designed to grow your following and turn engagement into enquiries.</p>
+          <ul>
+            <li>Content strategy and monthly calendar</li>
+            <li>Graphic design and short-form video editing</li>
+            <li>Scheduling, posting, and community management</li>
+            <li>Growth and engagement reporting</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ INCLUDED — EVERY ENGAGEMENT ════════ -->
+<div class="panel panel-included">
+  <div class="included-inner">
+
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">Always included</span>
+      <h2>What every client <em>gets</em></h2>
+      <p>No matter which service you start with, these come as standard. They are the foundation that makes the rest work.</p>
+    </div>
+
+    <div class="included-grid">
+      <div class="included-card svc-fade" data-delay="60">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <h4>One dedicated partner</h4>
+        <p>You deal directly with the person doing the work, never a rotating account team you cannot reach.</p>
+      </div>
+      <div class="included-card svc-fade" data-delay="120">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg></div>
+        <h4>Clear monthly reporting</h4>
+        <p>A plain-English report each month showing exactly what we did and the numbers that moved.</p>
+      </div>
+      <div class="included-card svc-fade" data-delay="180">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h4>No long lock-ins</h4>
+        <p>Flexible monthly terms. Scale up, scale down, or pause as your business needs change.</p>
+      </div>
+      <div class="included-card svc-fade" data-delay="240">
+        <div class="ic"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h4>Fast turnaround</h4>
+        <p>We build with modern tools and automation, so work ships quicker without cutting corners.</p>
+      </div>
+      <div class="included-card svc-fade" data-delay="300">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h4>Direct communication</h4>
+        <p>Quick answers over your channel of choice, not buried in a ticketing queue.</p>
+      </div>
+      <div class="included-card svc-fade" data-delay="360">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h4>Strategy that adapts</h4>
+        <p>We review what is working, drop what is not, and keep refining so results compound over time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ PROCESS ════════ -->
+<div class="panel panel-process">
+  <div class="process-inner">
+
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">How we work</span>
+      <h2>From first call to<br>compounding <em>growth</em></h2>
+      <p>A clear path with no chaos and no guesswork, so you always know where things stand and what comes next.</p>
+    </div>
+
+    <div class="process-grid">
+      <div class="process-step svc-fade" data-delay="80">
+        <span class="num">01</span>
+        <h4>Discovery</h4>
+        <p>We get to know your business, your audience, and the goals that actually matter, then audit where you stand today.</p>
+      </div>
+      <div class="process-step svc-fade" data-delay="160">
+        <span class="num">02</span>
+        <h4>Strategy</h4>
+        <p>We map the channels, messaging, and roadmap that fit your budget and ambition, with no wasted effort.</p>
+      </div>
+      <div class="process-step svc-fade" data-delay="240">
+        <span class="num">03</span>
+        <h4>Execution</h4>
+        <p>Our team builds and ships the work, from content and campaigns to the technology that runs underneath it.</p>
+      </div>
+      <div class="process-step svc-fade" data-delay="320">
+        <span class="num">04</span>
+        <h4>Growth</h4>
+        <p>We measure what works, refine what does not, and keep optimising so your results compound over time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ CTA ════════ -->
+<div class="panel panel-cta">
+  <div class="cta-inner">
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">Ready when you are</span>
+      <h2>Let's find the right<br>service <em>mix for you</em></h2>
+      <p>Book a free discovery call and we will map out exactly where your growth is leaking and which service would move the needle fastest.</p>
+    </div>
+    <a class="btn-primary svc-fade" data-delay="120" href="contact.html">
+      Book a discovery call
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+</div>
+
+
+<!-- ════════ FOOTER ════════ -->
+<div class="panel panel-footer">
+  <div class="footer-inner">
+    <div class="footer-main svc-fade" data-delay="0">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">
+          <span class="logo-text">MyDigital</span>
+        </a>
+        <p>Your Digital Growth Partner. Helping ambitious businesses connect, market, and grow online.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="index.html#process-panel">How it works</a></li>
+          <li><a href="index.html#pricing-panel">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Get in touch</h4>
+        <ul>
+          <li><a href="mailto:Support@mydigitalltd.com">Support@mydigitalltd.com</a></li>
+          <li><a href="tel:+000000000000">07376891010</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/mydigitalltd?utm_source=qr">Instagram</a></li>
+          <!-- <li><a href="#">Facebook</a></li> -->
+          <li><a href="https://www.tiktok.com/@mydigitalltd?_r=1&_t=ZN-96ebyvMA7y2">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 My Digital. All rights reserved.</p>
+      <p>Your Digital Growth Partner</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.panel').forEach(panel => {
+    const fades = panel.querySelectorAll('.svc-fade');
+    if (!fades.length) return;
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          fades.forEach(el => {
+            const delay = parseInt(el.dataset.delay || 0);
+            setTimeout(() => el.classList.add('visible'), delay);
+          });
+          obs.disconnect();
+        }
+      });
+    }, { threshold: 0.15 });
+    observer.observe(panel);
+  });
+
+  // Hamburger menu
+  const navFloat = document.getElementById('navFloat');
+  const navToggle = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  navToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = navFloat.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // Close menu when a link is tapped
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navFloat.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+ // Close menu when tapping outside
+  document.addEventListener('click', (e) => {
+    if (navFloat.classList.contains('open') && !navFloat.contains(e.target)) {
+      navFloat.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Process — My Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f2;
+    --dark: #1f1f1f;
+    --text: #2b2b2b;
+    --muted: #7b7b7b;
+    --light-btn: #ececec;
+    --white: #ffffff;
+    --navy: #1d3461;
+    --navy-hover: #24407a;
+    --navy-soft: #9db4e0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    font-family: 'Figtree', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .panel { position: relative; overflow: visible; }
+
+  .panel-hero      { background: var(--bg); }
+  .panel-timeline  { background: var(--navy); border-radius: 24px 24px 0 0; }
+  .panel-principles{ background: var(--bg);  border-radius: 24px 24px 0 0; }
+  .panel-faq       { background: var(--navy); border-radius: 24px 24px 0 0; }
+  .panel-cta       { background: var(--bg);  border-radius: 24px 24px 0 0; }
+  .panel-footer    { background: var(--navy); border-radius: 24px 24px 0 0; }
+
+  /* dot grid behind hero */
+  .panel-hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(31,31,31,0.13) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    pointer-events: none; z-index: 0;
+  }
+  .panel-hero .hero-inner { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  .nav-float { position: fixed; top: 18px; left: 18px; right: 18px; z-index: 100; }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; width: 100%; height: 60px;
+    padding: 0 12px 0 24px; border-radius: 18px;
+    background: rgba(245, 244, 242, 0.6);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 0.5px solid rgba(31, 31, 31, 0.08);
+    box-shadow: 0 8px 30px rgba(31, 31, 31, 0.06);
+  }
+
+  .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; flex-shrink: 0; }
+  .logo-text {
+    border-radius: 6px; padding: 4px 8px;
+    border: 1px solid var(--navy); background: rgba(29, 52, 97, 0.1);
+    font-size: 16px; font-weight: 600; color: var(--navy); letter-spacing: -0.3px;
+  }
+  .logo-icon img { width: 70px; }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 2px; list-style: none;
+    position: absolute; left: 50%; transform: translateX(-50%);
+  }
+  .nav-links a {
+    font-size: 13.5px; font-weight: 500; color: var(--text);
+    text-decoration: none; padding: 8px 15px; border-radius: 10px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: rgba(31, 31, 31, 0.05); }
+  .nav-links a.active { color: var(--navy); background: rgba(29, 52, 97, 0.1); }
+
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+    background: var(--navy); color: var(--white);
+    font-size: 13px; font-weight: 500; font-family: 'Figtree', sans-serif;
+    border: none; border-radius: 11px; padding: 11px 18px; cursor: pointer;
+    text-decoration: none; transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--navy-hover); transform: translateY(-1px); }
+  .nav-cta svg { width: 13px; height: 13px; }
+  /* ── HAMBURGER BUTTON ── */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px; height: 44px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 11px;
+  padding: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 20px; height: 2px;
+  margin: 0 auto;
+  background: var(--navy);
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+.nav-float.open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-float.open .nav-toggle span:nth-child(2) { opacity: 0; }
+.nav-float.open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ── MOBILE MENU PANEL ── */
+.mobile-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0; right: 0;
+  background: rgba(245, 244, 242, 0.92);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 0.5px solid rgba(31, 31, 31, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(31, 31, 31, 0.12);
+  padding: 12px;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.nav-float.open .mobile-menu {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.mobile-menu a {
+  font-size: 15px; font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  padding: 13px 16px;
+  border-radius: 12px;
+  transition: background 0.2s, color 0.2s;
+}
+.mobile-menu a:hover { background: rgba(29, 52, 97, 0.08); color: var(--navy); }
+.mobile-menu .mm-cta {
+  margin-top: 6px;
+  background: var(--navy);
+  color: var(--white);
+  text-align: center;
+}
+.mobile-menu .mm-cta:hover { background: var(--navy-hover); color: var(--white); }
+
+  /* ── HERO ── */
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; padding: 160px 24px 90px;
+    min-height: 78vh; display: flex; flex-direction: column; justify-content: center;
+  }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(29, 52, 97, 0.07); border: 0.5px solid rgba(29, 52, 97, 0.15);
+    color: var(--navy); font-size: 12px; font-weight: 500; letter-spacing: 0.2px;
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 28px; width: fit-content;
+  }
+  .hero-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--navy); flex-shrink: 0;
+  }
+
+  .hero-headline {
+    font-size: clamp(48px, 6.2vw, 84px); font-weight: 380;
+    line-height: 0.96; letter-spacing: -2px; color: var(--navy); max-width: 900px;
+  }
+  .hero-headline em { font-style: italic; font-weight: 300; color: var(--navy-hover); }
+  .hero-sub {
+    font-size: 16px; line-height: 1.6; color: #555; font-weight: 400;
+    max-width: 540px; margin-top: 28px;
+  }
+  .hero-btns { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--navy); color: var(--white); font-family: 'Figtree', sans-serif;
+    font-size: 13px; font-weight: 500; border: none; border-radius: 12px;
+    padding: 13px 22px; cursor: pointer; text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--navy-hover); transform: translateY(-1px); }
+  .btn-primary svg { width: 14px; height: 14px; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; background: transparent; color: var(--text);
+    font-family: 'Figtree', sans-serif; font-size: 13px; font-weight: 500;
+    border: 0.5px solid rgba(31,31,31,0.2); border-radius: 12px; padding: 13px 22px;
+    cursor: pointer; text-decoration: none; transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(31,31,31,0.4); background: rgba(31,31,31,0.03); }
+
+  /* ── SHARED SECTION INNERS ── */
+  .timeline-inner, .principles-inner, .faq-inner, .cta-inner {
+    max-width: 1200px; margin: 0 auto; padding: 110px 24px;
+    display: flex; flex-direction: column; gap: 56px;
+  }
+
+  .section-head { max-width: 640px; }
+  .section-head .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 16px; display: block;
+  }
+  .section-head h2 {
+    font-size: clamp(36px, 4.4vw, 56px); font-weight: 300;
+    line-height: 0.98; letter-spacing: -2px;
+  }
+  .section-head h2 em { font-style: italic; font-weight: 300; }
+  .section-head p { font-size: 14px; line-height: 1.65; margin-top: 16px; }
+
+  /* dark section text */
+  .panel-timeline .eyebrow, .panel-faq .eyebrow { color: var(--navy-soft); }
+  .panel-timeline h2, .panel-faq h2 { color: var(--white); }
+  .panel-timeline h2 em, .panel-faq h2 em { color: rgba(255,255,255,0.45); }
+  .panel-timeline .section-head p, .panel-faq .section-head p { color: rgba(255,255,255,0.5); }
+
+  /* light section text */
+  .panel-principles .eyebrow, .panel-cta .eyebrow { color: var(--navy); }
+  .panel-principles h2, .panel-cta h2 { color: var(--text); }
+  .panel-principles h2 em, .panel-cta h2 em { color: var(--muted); }
+  .panel-principles .section-head p, .panel-cta .section-head p { color: var(--muted); }
+
+  /* ── TIMELINE (dark) ── */
+  .timeline { display: flex; flex-direction: column; }
+
+  .tl-step {
+    display: grid; grid-template-columns: 150px 1fr; gap: 40px;
+    padding: 40px 0; position: relative;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .tl-step:last-child { border-bottom: 1px solid rgba(255,255,255,0.12); }
+
+  .tl-marker { display: flex; flex-direction: column; gap: 10px; }
+  .tl-num {
+    font-family: 'Fraunces', serif; font-size: 46px; font-weight: 300;
+    color: var(--navy-soft); letter-spacing: -2px; line-height: 1;
+  }
+  .tl-duration {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    border: 0.5px solid rgba(255,255,255,0.18); border-radius: 999px;
+    padding: 5px 11px; width: fit-content;
+  }
+
+  .tl-body h3 { font-size: 24px; font-weight: 500; color: var(--white); letter-spacing: -0.5px; }
+  .tl-body .lead { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.6); margin-top: 12px; max-width: 620px; }
+
+  .tl-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 26px; }
+  .tl-cols .col h5 {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--navy-soft); margin-bottom: 14px;
+  }
+  .tl-cols ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .tl-cols li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,0.7);
+  }
+  .tl-cols .what li::before { content: "→"; color: var(--navy-soft); flex-shrink: 0; }
+  .tl-cols .get li::before { content: "✓"; color: var(--navy-soft); font-weight: 700; flex-shrink: 0; }
+
+  /* ── PRINCIPLES (light) ── */
+  .principles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .principle {
+    background: var(--white); border: 0.5px solid rgba(31,31,31,0.12);
+    border-radius: 18px; padding: 28px 24px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .principle:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(31,31,31,0.07); }
+  .principle .ic {
+    width: 34px; height: 34px; border-radius: 9px; background: rgba(29, 52, 97, 0.1);
+    border: 0.5px solid rgba(29, 52, 97, 0.18); display: flex; align-items: center; justify-content: center;
+  }
+  .principle .ic svg {
+    width: 17px; height: 17px; stroke: var(--navy); fill: none;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .principle h4 { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .principle p { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+
+  /* ── FAQ (dark) ── */
+  .faq-list { display: flex; flex-direction: column; gap: 1px;
+    background: rgba(255,255,255,0.1); border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 18px; overflow: hidden; }
+  .faq-item { background: var(--navy); }
+  .faq-q {
+    width: 100%; text-align: left; background: transparent; border: none; cursor: pointer;
+    font-family: 'Figtree', sans-serif; color: var(--white);
+    font-size: 15.5px; font-weight: 500; letter-spacing: -0.2px;
+    padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    transition: background 0.2s;
+  }
+  .faq-q:hover { background: var(--navy-hover); }
+  .faq-q .chev {
+    width: 18px; height: 18px; flex-shrink: 0; stroke: var(--navy-soft); fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform 0.3s;
+  }
+  .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 28px;
+  }
+  .faq-a p { font-size: 13px; line-height: 1.7; color: rgba(255,255,255,0.55); padding-bottom: 24px; }
+  .faq-item.open .faq-a { max-height: 300px; }
+
+  /* ── CTA (light) ── */
+  .cta-inner { align-items: center; text-align: center; gap: 28px; padding: 130px 24px; }
+  .cta-inner .section-head { max-width: 640px; }
+  .cta-inner .section-head h2 { font-size: clamp(40px, 5vw, 62px); }
+  .cta-inner .btn-primary { font-size: 14px; padding: 15px 28px; }
+
+  /* ── FOOTER ── */
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto; padding: 90px 24px 32px;
+    display: flex; flex-direction: column; gap: 48px;
+  }
+  .footer-main { display: flex; justify-content: space-between; gap: 60px; padding: 0 0 40px; flex-wrap: wrap; }
+  .footer-brand { max-width: 260px; }
+  .footer-brand .logo { margin-bottom: 14px; }
+  .footer-brand .logo .logo-text { color: var(--white); border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.06); }
+  .footer-brand p { font-size: 12.5px; line-height: 1.6; color: rgba(255,255,255,0.45); }
+  .footer-col h4 {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); margin-bottom: 16px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+  .footer-col a { font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 0.5px solid rgba(255,255,255,0.1); flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom p { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  /* ── ANIMATIONS ── */
+  .fade-up { opacity: 0; transform: translateY(18px); animation: fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .nav-float { animation-delay: 0.05s; }
+  .hero-pill { animation-delay: 0.15s; }
+  .hero-headline { animation-delay: 0.28s; }
+  .hero-sub { animation-delay: 0.4s; }
+  .hero-btns { animation-delay: 0.5s; }
+
+  .svc-fade {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1);
+  }
+  .svc-fade.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-cta { display: none; }
+    .nav-toggle { display: flex; }
+    .mobile-menu { display: flex; }
+    .nav-float { top: 12px; width: calc(100% - 24px); }
+    nav { height: 56px; padding: 0 8px 0 18px; }
+
+    .hero-inner { padding: 130px 24px 70px; min-height: auto; }
+    .timeline-inner, .principles-inner, .faq-inner, .cta-inner { padding: 80px 24px; gap: 40px; }
+    .footer-inner { padding: 70px 24px 28px; }
+
+    .tl-step { grid-template-columns: 1fr; gap: 20px; padding: 32px 0; }
+    .tl-num { font-size: 36px; }
+    .tl-cols { grid-template-columns: 1fr; gap: 22px; }
+
+    .principles-grid { grid-template-columns: 1fr; }
+    .faq-q { font-size: 14.5px; padding: 20px 22px; }
+    .faq-a { padding: 0 22px; }
+
+    .footer-main { gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ NAV ════════ -->
+<div class="nav-float fade-up" id="navFloat">
+  <nav>
+    <a class="logo" href="index.html">
+      <span class="logo-icon">
+        <img src="images/mydigital.png" alt="MyDigital">
+      </span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="process.html" class="active">Process</a></li>
+      <li><a href="index.html#pricing-panel">Pricing</a></li>
+    </ul>
+    <a class="nav-cta" href="contact.html">
+      Get started
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="process.html">Process</a>
+      <a href="index.html#pricing-panel">Pricing</a>
+      <a href="contact.html" class="mm-cta">Get started</a>
+    </div>
+  </nav>
+</div>
+
+
+<!-- ════════ HERO ════════ -->
+<div class="panel panel-hero">
+  <div class="hero-inner">
+    <span class="hero-pill fade-up"><span class="dot"></span>How we work with you</span>
+    <h1 class="hero-headline fade-up">A clear path from<br>first call to <em>real growth</em></h1>
+    <p class="hero-sub fade-up">No chaos and no guesswork. Every engagement follows the same four phases, so you always know exactly where things stand, what we are working on, and what comes next.</p>
+    <div class="hero-btns fade-up">
+      <a class="btn-primary" href="contact.html">
+        Book a discovery call
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a class="btn-secondary" href="services.html">View services</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ TIMELINE — FOUR PHASES ════════ -->
+<div class="panel panel-timeline">
+  <div class="timeline-inner">
+
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">The four phases</span>
+      <h2>Every project,<br>the same <em>clear rhythm</em></h2>
+      <p>We keep the structure consistent so you are never left wondering what is happening. Here is exactly what each phase involves and what you walk away with.</p>
+    </div>
+
+    <div class="timeline">
+
+      <div class="tl-step svc-fade" data-delay="80">
+        <div class="tl-marker">
+          <span class="tl-num">01</span>
+          <span class="tl-duration">Week 1</span>
+        </div>
+        <div class="tl-body">
+          <h3>Discovery</h3>
+          <p class="lead">Before we touch anything, we get to know your business properly, your audience, your goals, and where you stand today. This is where we find the gaps worth closing.</p>
+          <div class="tl-cols">
+            <div class="col what">
+              <h5>What happens</h5>
+              <ul>
+                <li>Kick-off call to understand your goals and constraints</li>
+                <li>Audit of your current marketing and online presence</li>
+                <li>Competitor and audience research</li>
+                <li>We identify where growth is leaking</li>
+              </ul>
+            </div>
+            <div class="col get">
+              <h5>What you get</h5>
+              <ul>
+                <li>A clear written audit of where you stand</li>
+                <li>The priorities we believe will move the needle</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-step svc-fade" data-delay="160">
+        <div class="tl-marker">
+          <span class="tl-num">02</span>
+          <span class="tl-duration">Week 2</span>
+        </div>
+        <div class="tl-body">
+          <h3>Strategy</h3>
+          <p class="lead">With the picture clear, we map the plan, the channels, messaging, and roadmap that fit your budget and ambition, with no wasted effort and nothing for the sake of looking busy.</p>
+          <div class="tl-cols">
+            <div class="col what">
+              <h5>What happens</h5>
+              <ul>
+                <li>We choose the channels that fit your goals and budget</li>
+                <li>Messaging and positioning agreed with you</li>
+                <li>A roadmap with clear milestones and targets</li>
+                <li>We align on the numbers that define success</li>
+              </ul>
+            </div>
+            <div class="col get">
+              <h5>What you get</h5>
+              <ul>
+                <li>A documented strategy and roadmap</li>
+                <li>Agreed targets so success is never vague</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-step svc-fade" data-delay="240">
+        <div class="tl-marker">
+          <span class="tl-num">03</span>
+          <span class="tl-duration">Ongoing</span>
+        </div>
+        <div class="tl-body">
+          <h3>Execution</h3>
+          <p class="lead">Now we build and ship, from content and campaigns to the systems running underneath them. You stay in the loop without having to chase, and the work moves quickly.</p>
+          <div class="tl-cols">
+            <div class="col what">
+              <h5>What happens</h5>
+              <ul>
+                <li>Content, campaigns, and assets produced and launched</li>
+                <li>Tracking and automation set up behind the scenes</li>
+                <li>Regular check-ins over your channel of choice</li>
+                <li>Quick turnaround using modern tools</li>
+              </ul>
+            </div>
+            <div class="col get">
+              <h5>What you get</h5>
+              <ul>
+                <li>Live campaigns and content shipping consistently</li>
+                <li>Direct access to the person doing the work</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-step svc-fade" data-delay="320">
+        <div class="tl-marker">
+          <span class="tl-num">04</span>
+          <span class="tl-duration">Monthly</span>
+        </div>
+        <div class="tl-body">
+          <h3>Growth</h3>
+          <p class="lead">Marketing is never finished. We measure what works, drop what does not, and keep refining, so your results compound month after month rather than plateauing.</p>
+          <div class="tl-cols">
+            <div class="col what">
+              <h5>What happens</h5>
+              <ul>
+                <li>Performance reviewed against the agreed targets</li>
+                <li>Winning tactics scaled, weak ones cut</li>
+                <li>Strategy adjusted as your business evolves</li>
+                <li>Continuous testing and optimisation</li>
+              </ul>
+            </div>
+            <div class="col get">
+              <h5>What you get</h5>
+              <ul>
+                <li>A plain-English monthly performance report</li>
+                <li>Compounding results over time, not one-off spikes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ PRINCIPLES ════════ -->
+<div class="panel panel-principles">
+  <div class="principles-inner">
+
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">How we operate</span>
+      <h2>The principles behind<br>the <em>process</em></h2>
+      <p>The phases are the structure. These are the habits that make them actually work in practice.</p>
+    </div>
+
+    <div class="principles-grid">
+      <div class="principle svc-fade" data-delay="60">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg></div>
+        <h4>Everything is measured</h4>
+        <p>If a decision does not ladder up to a number that matters to your business, we do not make it.</p>
+      </div>
+      <div class="principle svc-fade" data-delay="120">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h4>You are never in the dark</h4>
+        <p>Clear updates and direct communication, so you always know what is happening and why.</p>
+      </div>
+      <div class="principle svc-fade" data-delay="180">
+        <div class="ic"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h4>We move quickly</h4>
+        <p>Modern tools and automation mean work ships fast, without ever cutting the corners that matter.</p>
+      </div>
+      <div class="principle svc-fade" data-delay="240">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h4>We adapt as we learn</h4>
+        <p>The plan is a starting point, not a cage. We refine constantly based on what the data shows.</p>
+      </div>
+      <div class="principle svc-fade" data-delay="300">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <h4>One point of contact</h4>
+        <p>You work with the people doing the work, not a rotating account team and a queue of tickets.</p>
+      </div>
+      <div class="principle svc-fade" data-delay="360">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h4>No long lock-ins</h4>
+        <p>Flexible monthly terms. We earn the relationship every month rather than relying on a contract.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ FAQ ════════ -->
+<div class="panel panel-faq">
+  <div class="faq-inner">
+
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">Common questions</span>
+      <h2>What you might be <em>wondering</em></h2>
+      <p>A few things clients usually ask before we begin. If yours is not here, just ask on the call.</p>
+    </div>
+
+    <div class="faq-list svc-fade" data-delay="80">
+      <div class="faq-item">
+        <button class="faq-q">How quickly will I see results?
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a"><p>It depends on the channel. Paid advertising can generate enquiries within the first few weeks, while SEO and content build momentum over a few months. We set realistic expectations in the strategy phase so you know what to expect and when.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Do I have to commit to a long contract?
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a"><p>No. We work on flexible monthly terms. You can scale up, scale down, or pause as your business needs change. We would rather earn your business each month than rely on a lock-in.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">How involved do I need to be?
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a"><p>Most of the heavy lifting is on us. We need a focused kick-off and your input on direction during discovery and strategy, then regular but light check-ins during execution. The point is to free up your time, not fill it.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What if I only need one service?
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a"><p>That is completely fine, and common. Many clients start with a single service and expand once the results are clear. The process is the same whether you start with one channel or several.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">How do you report on progress?
+          <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-a"><p>You get a plain-English report each month showing exactly what we did and the numbers that moved against the targets we agreed. No jargon, no vanity metrics, just what matters to your business.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ CTA ════════ -->
+<div class="panel panel-cta">
+  <div class="cta-inner">
+    <div class="section-head svc-fade" data-delay="0">
+      <span class="eyebrow">Ready when you are</span>
+      <h2>Let's start with<br>a <em>discovery call</em></h2>
+      <p>It costs nothing and there is no obligation. We will map out where your growth is leaking and what the first phase would look like for you.</p>
+    </div>
+    <a class="btn-primary svc-fade" data-delay="120" href="contact.html">
+      Book a discovery call
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+</div>
+
+
+<!-- ════════ FOOTER ════════ -->
+<div class="panel panel-footer">
+  <div class="footer-inner">
+    <div class="footer-main svc-fade" data-delay="0">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">
+          <span class="logo-text">MyDigital</span>
+        </a>
+        <p>Your Digital Growth Partner. Helping ambitious businesses connect, market, and grow online.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="process.html">How it works</a></li>
+          <li><a href="index.html#pricing-panel">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Get in touch</h4>
+        <ul>
+          <li><a href="mailto:Support@mydigitalltd.com">Support@mydigitalltd.com</a></li>
+          <li><a href="tel:+000000000000">07376891010</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/mydigitalltd?utm_source=qr">Instagram</a></li>
+          <!-- <li><a href="#">Facebook</a></li> -->
+          <li><a href="https://www.tiktok.com/@mydigitalltd?_r=1&_t=ZN-96ebyvMA7y2">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 My Digital. All rights reserved.</p>
+      <p>Your Digital Growth Partner</p>
+    </div>
+  </div>
+</div>
+
+<script>
+
+  // Hamburger menu
+  const navFloat = document.getElementById('navFloat');
+  const navToggle = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  navToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = navFloat.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navFloat.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (navFloat.classList.contains('open') && !navFloat.contains(e.target)) {
+      navFloat.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  // scroll reveal
+  document.querySelectorAll('.panel').forEach(panel => {
+    const fades = panel.querySelectorAll('.svc-fade');
+    if (!fades.length) return;
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          fades.forEach(el => {
+            const delay = parseInt(el.dataset.delay || 0);
+            setTimeout(() => el.classList.add('visible'), delay);
+          });
+          obs.disconnect();
+        }
+      });
+    }, { threshold: 0.15 });
+    observer.observe(panel);
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
